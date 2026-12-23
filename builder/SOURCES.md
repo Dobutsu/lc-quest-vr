@@ -16,4 +16,4 @@ Downloaded by the builder at build time from their publishers (pinned by SHA-256
 Python with the packages in python/requirements.lock, the LCVR 1.5.0 release (its asset bundles and RuntimeDeps),
 BepInEx 5, the NuGet package BepInEx.BaseLib, Unity's built-in shader source; for a Pico build, Eclipse Temurin JRE 17
 and ovrport's command-line jar (https://github.com/ovrport/app, GPL-3.0), which fetches its own OpenXR loader
-libraries. Unity itself comes through Unity Hub under Unity's terms.
+libraries. Unity itself is installed by Unity's command line (Unity CLI, pinned in kit.json) under Unity's terms.

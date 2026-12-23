@@ -8,7 +8,7 @@ namespace LCQuest.Builder.App.Views;
 /// <summary>Every dialog of the builder, built and not yet shown (the window shows them; --screenshot renders them)</summary>
 public static class Dialogs
 {
-    private static readonly string[] HubInstallCodes = ["unity-install-failed", "hub-install", "hub-uac", "hub-feed", "hub-signature"];
+    private static readonly string[] HubInstallCodes = ["unity-install-failed"];
 
     public static Dialog<bool> Error(Exception error, Action? createReport, Action? installInHub)
     {
@@ -22,6 +22,7 @@ public static class Dialogs
         {
             dialog.Text(Loc.T("error.installInHubHint"));
             dialog.Action(Loc.T("error.installInHub"), installInHub);
+            dialog.Link(Loc.T("error.downloadHub"), "https://unity.com/download");
         }
         var details = build is not null ? build.Details : error.ToString();
         if (!string.IsNullOrWhiteSpace(details))
@@ -73,6 +74,48 @@ public static class Dialogs
         box.IsCheckedChanged += (_, _) => dialog.Revalidate();
         dialog.Add(box);
         return box;
+    }
+
+    /// <summary>macOS: which Steam account SteamCMD downloads the game for (null: cancelled)</summary>
+    public static Dialog<string?> SteamUser(string? lastUser)
+    {
+        var user = new TextBox { Text = lastUser ?? "", PlaceholderText = Loc.T("steamcmd.user"), MaxLength = 64 };
+        var dialog = new Dialog<string?>(Loc.T("steamcmd.title"), null)
+            .Text(Loc.T("steamcmd.text"))
+            .Text(Loc.T("steamcmd.privacy"), opacity: 0.85)
+            .Add(user)
+            .Text(Loc.T("steamcmd.size"), opacity: 0.7);
+        user.TextChanged += (_, _) => dialog.Revalidate();
+        return dialog
+            .Button(Loc.T("common.cancel"), (string?)null)
+            .Button(Loc.T("steamcmd.start"), () => user.Text?.Trim(), accent: true, enabled: () => !string.IsNullOrWhiteSpace(user.Text));
+    }
+
+    /// <summary>SteamCMD asks for the password (no saved login for this account yet)</summary>
+    public static Dialog<string?> SteamPassword(string user)
+    {
+        var password = new TextBox { PasswordChar = '•', PlaceholderText = Loc.T("steamcmd.password") };
+        var dialog = new Dialog<string?>(Loc.F("steamcmd.passwordTitle", user), null)
+            .Text(Loc.T("steamcmd.passwordText"))
+            .Add(password);
+        password.TextChanged += (_, _) => dialog.Revalidate();
+        return dialog
+            .Button(Loc.T("common.cancel"), (string?)null)
+            .Button(Loc.T("common.ok"), () => password.Text, accent: true, enabled: () => !string.IsNullOrEmpty(password.Text));
+    }
+
+    /// <summary>A Steam Guard code: from the e-mail Steam sent, or from the Steam Mobile app's authenticator</summary>
+    public static Dialog<string?> SteamGuard(bool email, bool wrongBefore)
+    {
+        var code = new TextBox { PlaceholderText = "XXXXX", MaxLength = 10 };
+        var dialog = new Dialog<string?>(Loc.T("steamcmd.guardTitle"), null);
+        if (wrongBefore)
+            dialog.Text(Loc.T("steamcmd.guardWrong"), bold: true);
+        dialog.Text(Loc.T(email ? "steamcmd.guardEmail" : "steamcmd.guardApp")).Add(code);
+        code.TextChanged += (_, _) => dialog.Revalidate();
+        return dialog
+            .Button(Loc.T("common.cancel"), (string?)null)
+            .Button(Loc.T("common.ok"), () => code.Text?.Trim(), accent: true, enabled: () => !string.IsNullOrWhiteSpace(code.Text));
     }
 
     public static Dialog<bool> Defender(string workspace) =>
@@ -143,15 +186,16 @@ public static class Dialogs
             .Text(Loc.T("notice.privacy"), opacity: 0.8)
             .Button(Loc.T("notice.ok"), true, accent: true);
 
-    public static Dialog<LicenseChoice> License(bool afterFailure, Action openHub)
+    public static Dialog<LicenseChoice> License(bool afterFailure, Action signIn)
     {
         var dialog = new Dialog<LicenseChoice>(Loc.T("license.title"), LicenseChoice.Cancel);
         if (afterFailure)
             dialog.Text(Loc.T("license.failed"), bold: true);
         return dialog.Text(Loc.T("license.intro"))
-            .Steps(Loc.T("license.step1"), Loc.T("license.step2"), Loc.T("license.step3"), Loc.T("license.step4"),
-                Loc.T("license.step5"))
-            .Action(Loc.T("license.openHub"), openHub)
+            .Steps(Loc.T("license.step1"), Loc.T("license.step2"), Loc.T("license.step3"))
+            .Text(Loc.T("license.terms"), opacity: 0.8)
+            .Link(Loc.T("license.termsLink"), "https://unity.com/legal/terms-of-service")
+            .Action(Loc.T("license.signIn"), signIn)
             .Button(Loc.T("common.cancel"), LicenseChoice.Cancel)
             .Button(Loc.T("license.checkAgain"), LicenseChoice.CheckAgain, accent: true);
     }

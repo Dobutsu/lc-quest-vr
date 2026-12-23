@@ -34,6 +34,7 @@ internal static class Commands
         Console.WriteLine("                              [--apk-name <name>] [--development] [--profiling] [--force] [--only <steps>]");
         Console.WriteLine("                              [--headset quest|pico]");
         Console.WriteLine("       QuestBuilder.Cli locate");
+        Console.WriteLine("       QuestBuilder.Cli unity-cli [--dev] [--workspace <dir>] [--kit <dir>] [--install]");
         return 64;
     }
 
@@ -100,6 +101,32 @@ internal static class Commands
         var unity = UnityInstall.Find("2022.3.62f3");
         Console.WriteLine($"unity  {unity?.Root ?? "(not found)"}{(unity is { HasAndroid: true } ? " +android" : "")}");
         Console.WriteLine($"hub    {UnityHub.Executable() ?? "(not found)"}");
+        return 0;
+    }
+
+    /// <summary>Unity's command line as the build uses it: downloads it (kit.json pin), shows the editor install path
+    /// and the license; --install installs Unity with Android support the way the build does</summary>
+    public static async Task<int> UnityCliAsync(Options options)
+    {
+        var (workspace, kit, _, _) = Resolve(options);
+        using var cancel = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true;
+            cancel.Cancel();
+        };
+        var cli = await new ThirdParty(workspace, kit).UnityCliAsync(cancel.Token);
+        Console.WriteLine($"cli           {cli}");
+        Console.WriteLine($"install path  {await UnityCli.InstallPathAsync(cli, cancel.Token) ?? "(unknown)"}");
+        Console.WriteLine($"license       files: {UnityLicense.LooksLicensed()}, cli: {await UnityCli.IsLicensedAsync(cli, cancel.Token)}");
+        var unity = UnityInstall.Find(kit.Manifest.Unity.Version);
+        Console.WriteLine($"unity         {unity?.Root ?? "(not found)"}{(unity is { HasAndroid: true } ? " +android" : "")}");
+        if (!options.Has("install"))
+            return 0;
+        unity = await UnitySetup.EnsureAsync(workspace, kit.Manifest.Unity, cli,
+            new Progress<(string Stage, double? Fraction, string? Detail)>(p =>
+                Console.WriteLine($"  {p.Stage} {(p.Fraction is { } f ? $"{f:P0} " : "")}{p.Detail}")), cancel.Token);
+        Console.WriteLine($"installed     {unity.Root}{(unity.HasAndroid ? " +android" : "")}");
         return 0;
     }
 

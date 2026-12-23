@@ -55,6 +55,11 @@ public partial class MainWindow : Window, IWindowServices
             LogList.ScrollIntoView(LogList.ItemCount - 1);
     }
 
+    /// <summary>The release page of Dobutsu VR Installer, which shows all our ports</summary>
+    private const string InstallerPage = "https://github.com/Dobutsu/dobutsu-vr-installer/releases/latest";
+
+    private void OnOpenInstaller(object? sender, RoutedEventArgs e) => Dialog<bool>.OpenUrl(InstallerPage);
+
     private async void OnCopyLog(object? sender, RoutedEventArgs e)
     {
         if (ViewModel is { } vm && Clipboard is { } clipboard)
@@ -85,6 +90,10 @@ public partial class MainWindow : Window, IWindowServices
         return choice >= 0 ? devices[choice] : null;
     }
 
+    public Task<string?> AskSteamUserAsync(string? lastUser) => Dialogs.SteamUser(lastUser).ShowAsync(this);
+
+    public LCQuest.Builder.Game.ISteamLoginPrompts SteamPrompts => new SteamWindowPrompts(this);
+
     public Task<bool> ShowInstallHelpAsync(bool unauthorized, bool pico) => Dialogs.InstallHelp(unauthorized, pico).ShowAsync(this);
 
     public Task<UninstallChoice?> AskUninstallAsync(string workspace, bool defenderExclusion, string unityVersion) =>
@@ -113,17 +122,6 @@ public partial class MainWindow : Window, IWindowServices
         }
     }
 
-    private static void OpenHub()
-    {
-        var hub = UnityHub.Executable();
-        if (hub is null)
-        {
-            Dialog<bool>.OpenUrl("https://unity.com/download");
-            return;
-        }
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(hub) { UseShellExecute = true });
-    }
-
     /// <summary>
     /// --screenshot: the window (as it is, then mid-build) and every dialog rendered to PNG files in both languages,
     /// for checking the layout without a display; the builder then exits
@@ -144,7 +142,7 @@ public partial class MainWindow : Window, IWindowServices
             var samples = new (string Name, Window Dialog)[]
             {
                 ("consent", Dialogs.Consent([
-                    new ConsentItem("unity-hub", null, 200L << 20, "https://unity.com/legal/terms-of-service"),
+                    new ConsentItem("unity-cli", "1.1.0", 50L << 20, "https://unity.com/legal/terms-of-service"),
                     new ConsentItem("unity-editor", "2022.3.62f3", 6L << 30, "https://unity.com/legal/terms-of-service"),
                     new ConsentItem("android", null, 0, "https://developer.android.com/studio/terms"),
                     new ConsentItem("assetripper", "2.0.0", 45L << 20, "https://github.com/AssetRipper/AssetRipper/blob/master/License.md"),
@@ -154,16 +152,20 @@ public partial class MainWindow : Window, IWindowServices
                 ("notice", Dialogs.OnlineNotice()),
                 ("defender", Dialogs.Defender(@"D:\LCQuest")),
                 ("uninstall", Dialogs.Uninstall(@"D:\LCQuest", defenderExclusion: true, "2022.3.62f3")),
-                ("license", Dialogs.License(afterFailure: true, OpenHub)),
+                ("license", Dialogs.License(afterFailure: true, () => { })),
                 ("untested", Dialogs.Untested("v0.4.5.0")),
-                ("error-hub", Dialogs.Error(new BuildException("Unity Hub did not install Unity 2022.3.62f3",
-                    "[hub] Error: install failed (exit code 1)") { Code = "unity-install-failed" }, () => { }, () => { })),
+                ("error-hub", Dialogs.Error(new BuildException("Unity\'s installer did not install Unity 2022.3.62f3",
+                    "[unity-cli] Error: install failed (exit code 1)") { Code = "unity-install-failed" }, () => { }, () => { })),
                 ("error-unexpected", Dialogs.Error(new InvalidOperationException("Something odd"), () => { }, null)),
                 ("install-none", Dialogs.InstallHelp(unauthorized: false)),
                 ("install-unauthorized", Dialogs.InstallHelp(unauthorized: true)),
                 ("install-none-pico", Dialogs.InstallHelp(unauthorized: false, pico: true)),
                 ("installed", Dialogs.Message(Loc.T("install.done.title"), Loc.T("install.done.text"), Loc.T("install.done.reinstalled"))),
                 ("cancel", Dialogs.Confirm(Loc.T("cancel.title"), Loc.T("cancel.text"), Loc.T("cancel.stop"), Loc.T("cancel.continue"))),
+                ("steam-user", Dialogs.SteamUser("player123")),
+                ("steam-password", Dialogs.SteamPassword("player123")),
+                ("steam-guard-email", Dialogs.SteamGuard(email: true, wrongBefore: false)),
+                ("steam-guard-app-wrong", Dialogs.SteamGuard(email: false, wrongBefore: true)),
             };
             foreach (var (name, dialog) in samples)
             {
@@ -183,6 +185,18 @@ public partial class MainWindow : Window, IWindowServices
         bitmap.Save(path, new PngBitmapEncoderOptions());
     }
 
+    /// <summary>SteamCMD's login questions, as dialogs over this window (asked from a background thread)</summary>
+    private sealed class SteamWindowPrompts(MainWindow window) : LCQuest.Builder.Game.ISteamLoginPrompts
+    {
+        public Task<string?> AskPasswordAsync(string user) =>
+            Dispatcher.UIThread.InvokeAsync(() => Dialogs.SteamPassword(user).ShowAsync(window));
+
+        public Task<string?> AskGuardCodeAsync(bool email, bool wrongBefore) =>
+            Dispatcher.UIThread.InvokeAsync(() => Dialogs.SteamGuard(email, wrongBefore).ShowAsync(window));
+
+        public void ShowMobileConfirmation() => Log.Info("SteamCMD waits for the login to be approved in the Steam Mobile app");
+    }
+
     /// <summary>The builder's questions to the player, as dialogs over this window (asked from background threads)</summary>
     private sealed class WindowPrompts(MainWindow window) : IBuilderPrompts
     {
@@ -194,8 +208,8 @@ public partial class MainWindow : Window, IWindowServices
         public Task<bool> AskDefenderExclusionAsync(string workspace) =>
             OnUiThread(() => Dialogs.Defender(workspace).ShowAsync(window));
 
-        public Task<LicenseChoice> AskForUnityLicenseAsync(bool afterFailure) =>
-            OnUiThread(() => Dialogs.License(afterFailure, OpenHub).ShowAsync(window));
+        public Task<LicenseChoice> AskForUnityLicenseAsync(bool afterFailure, Action signIn) =>
+            OnUiThread(() => Dialogs.License(afterFailure, signIn).ShowAsync(window));
 
         public Task<bool> ConfirmUntestedGameAsync(string? gameVersion) =>
             OnUiThread(() => Dialogs.Untested(gameVersion).ShowAsync(window));

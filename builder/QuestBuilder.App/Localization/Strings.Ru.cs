@@ -112,8 +112,7 @@ internal static partial class Strings
         ["stage.unity.gradle"] = "Упаковываем APK",
         ["stage.pico.download"] = "Скачивание Java и ovrport",
         ["stage.pico.patch"] = "Переделка APK для Pico",
-        ["stage.unity-setup.hub-download"] = "Скачиваем Unity Hub",
-        ["stage.unity-setup.hub-install"] = "Устанавливаем Unity Hub",
+        ["stage.unity-setup.cli-download"] = "Скачиваем установщик Unity",
         ["stage.unity-setup.editor"] = "Скачиваем Unity",
         ["stage.unity-setup.editor-install"] = "Устанавливаем Unity",
 
@@ -137,6 +136,63 @@ internal static partial class Strings
 
         ["log.title"] = "Журнал",
         ["log.debug"] = "Показывать всё (для поиска проблем)",
+        ["game.notFoundMac"] =
+            "Не найдена. У Lethal Company нет версии для Mac в Steam: скачайте Windows-версию через SteamCMD или укажите папку с Lethal Company.exe.",
+        ["game.steamcmd"] =
+            "Скачать через SteamCMD…",
+        ["steamcmd.title"] =
+            "Скачать Lethal Company через SteamCMD",
+        ["steamcmd.text"] =
+            "У Lethal Company нет версии для Mac в Steam. SteamCMD, официальный консольный клиент Steam от Valve, скачает Windows-версию для вашего аккаунта в рабочую папку. Билдеру нужны только её файлы, запускать её он не будет.",
+        ["steamcmd.privacy"] =
+            "Пароль и код Steam Guard уходят в SteamCMD, а из него только в Steam; билдер их не хранит. SteamCMD запоминает вход, поэтому для обновлений игры потом ничего вводить не придётся.",
+        ["steamcmd.user"] =
+            "Имя аккаунта Steam",
+        ["steamcmd.size"] =
+            "Скачается около 1 ГБ. При первом запуске SteamCMD ещё скачает своё обновление.",
+        ["steamcmd.start"] =
+            "Скачать",
+        ["steamcmd.password"] =
+            "Пароль",
+        ["steamcmd.passwordTitle"] =
+            "Пароль Steam для {0}",
+        ["steamcmd.passwordText"] =
+            "У SteamCMD ещё нет сохранённого входа для этого аккаунта. Введите пароль от Steam.",
+        ["steamcmd.guardTitle"] =
+            "Steam Guard",
+        ["steamcmd.guardEmail"] =
+            "Steam отправил код на почту аккаунта. Введите его здесь.",
+        ["steamcmd.guardApp"] =
+            "Введите код из мобильного приложения Steam (Steam Guard).",
+        ["steamcmd.guardWrong"] =
+            "Этот код не подошёл. Введите самый свежий.",
+        ["steamcmd.preparing"] =
+            "Готовлю SteamCMD…",
+        ["steamcmd.login"] =
+            "Вхожу в Steam…",
+        ["steamcmd.login-confirm"] =
+            "Подтвердите вход в мобильном приложении Steam…",
+        ["steamcmd.download"] =
+            "Скачиваю игру… {0}%",
+        ["steamcmd.verify"] =
+            "Проверяю файлы игры… {0}%",
+        ["err.steamcmd-signature"] =
+            "SteamCMD не подписан Valve, поэтому не запущен. Удалите папку steamcmd в tools рабочей папки и повторите.",
+        ["err.rosetta-missing"] =
+            "SteamCMD — программа для Intel, ей нужна Rosetta. Откройте Терминал, выполните: softwareupdate --install-rosetta --agree-to-license, затем повторите.",
+        ["err.steam-password"] =
+            "Steam не принял имя аккаунта или пароль.",
+        ["err.steam-rate-limit"] =
+            "После нескольких попыток Steam временно заблокировал вход. Подождите около часа и повторите.",
+        ["err.steam-not-owned"] =
+            "На этом аккаунте Steam нет Lethal Company",
+        ["err.steamcmd-failed"] =
+            "SteamCMD не смог скачать игру. Ниже его последнее сообщение.",
+        ["more.title"] = "Другие VR-порты от Dobutsu",
+        ["more.text"] =
+            "Вышел R.E.P.O. VR, скоро будет PEAK VR. Dobutsu VR Installer показывает все наши порты, находит ваши игры в Steam и обновляет билдеры.",
+        ["more.button"] = "Скачать установщик",
+
         ["log.copy"] = "Копировать всё",
 
         ["update.title"] = "Обновления",
@@ -147,12 +203,12 @@ internal static partial class Strings
         ["consent.intro"] =
             "Чтобы собрать игру, сборщик скачает и установит эти программы. Все они бесплатные, у каждой — своя лицензия.",
         ["consent.download"] = "Загрузка: около {0}",
-        ["consent.unity-hub.title"] = "Unity Hub",
-        ["consent.unity-hub.about"] = "Программа Unity, которая устанавливает и запускает редактор.",
+        ["consent.unity-cli.title"] = "Unity CLI {0}",
+        ["consent.unity-cli.about"] = "Установщик от самой Unity для командной строки. Он ставит Unity и инструменты Android.",
         ["consent.unity-editor.title"] = "Unity {0} с поддержкой Android (SDK, NDK, OpenJDK)",
         ["consent.unity-editor.about"] = "Движок, который собирает игру для Quest. Займёт около 15 ГБ на диске.",
         ["consent.android.title"] = "Android SDK и NDK",
-        ["consent.android.about"] = "Инструменты Google для создания Android-приложений. Их установит Unity Hub.",
+        ["consent.android.about"] = "Инструменты Google для создания Android-приложений. Их поставит установщик Unity.",
         ["consent.assetripper.title"] = "AssetRipper {0}",
         ["consent.assetripper.about"] = "Превращает файлы игры в проект Unity. Лицензия GPL.",
         ["consent.python.title"] = "Python {0} с пакетами",
@@ -165,7 +221,7 @@ internal static partial class Strings
         ["consent.long-paths.about"] =
             "Системная настройка, без которой сборка не работает. Windows попросит права администратора.",
         ["consent.signIn"] =
-            "Одно действие — за вами: войти в Unity Hub с бесплатной учётной записью Unity. Сборщик подскажет, " +
+            "Одно действие за вами: войти в бесплатную учётную запись Unity в браузере. Сборщик подскажет, " +
             "когда до этого дойдёт.",
         ["consent.agree"] = "Я принимаю условия этих лицензий",
         ["consent.accept"] = "Принять",
@@ -183,8 +239,8 @@ internal static partial class Strings
         ["remove.defender.title"] = "Исключение в Защитнике Windows",
         ["remove.defender.about"] = "Папка {0} снова будет проверяться. Windows попросит права администратора.",
         ["remove.unity"] =
-            "Unity Hub и Unity {0} поставили установщики самой Unity. Если Unity вам больше ни для чего не нужна, " +
-            "удалите их в «Параметры Windows» → «Приложения» → «Установленные приложения».",
+            "Unity {0} поставил установщик самой Unity. Если Unity вам больше ни для чего не нужна, " +
+            "удалите её в «Параметры Windows» → «Приложения» → «Установленные приложения».",
         ["remove.unity.open"] = "Открыть «Установленные приложения»",
         ["remove.exe"] = "Сам себя сборщик удалить не может: после этого удалите LCQuestBuilder.exe и его папку.",
         ["remove.button"] = "Удалить",
@@ -224,13 +280,13 @@ internal static partial class Strings
         ["license.failed"] = "Unity отказалась запускаться без лицензии.",
         ["license.intro"] =
             "Unity бесплатна, но работает только после входа в учётную запись Unity. Это займёт пару минут:",
-        ["license.step1"] = "Откройте Unity Hub (кнопка ниже).",
+        ["license.step1"] = "Нажмите «Войти в Unity»: в браузере откроется страница входа Unity.",
         ["license.step2"] = "Войдите или создайте бесплатную учётную запись Unity.",
-        ["license.step3"] =
-            "Если Hub попросит лицензию: Preferences → Licenses (Manage licenses) → Add → «Get a free personal license».",
-        ["license.step4"] = "Не устанавливайте редактор, который предложит Hub (Unity 6): он не нужен.",
-        ["license.step5"] = "Вернитесь сюда и нажмите «Проверить снова».",
-        ["license.openHub"] = "Открыть Unity Hub",
+        ["license.step3"] = "Вернитесь сюда и нажмите «Проверить снова». Сборщик сам добавит бесплатную лицензию Unity Personal.",
+        ["license.terms"] =
+            "Unity Personal бесплатна для частных лиц и небольших компаний; добавляя её, вы принимаете условия Unity.",
+        ["license.termsLink"] = "Условия Unity",
+        ["license.signIn"] = "Войти в Unity",
         ["license.checkAgain"] = "Проверить снова",
 
         ["untested.title"] = "Непроверенная версия игры",
@@ -256,7 +312,9 @@ internal static partial class Strings
         ["error.installInHub"] = "Установить через Unity Hub",
         ["error.installInHubHint"] =
             "Unity Hub откроет окно установки нужной версии Unity. Отметьте «Android Build Support» вместе с " +
-            "«OpenJDK» и «Android SDK & NDK Tools», установите, а потом снова нажмите «Собрать APK».",
+            "«OpenJDK» и «Android SDK & NDK Tools», установите, а потом снова нажмите «Собрать APK». Unity Hub ещё нет? " +
+            "Сначала скачайте его с unity.com.",
+        ["error.downloadHub"] = "Скачать Unity Hub",
         ["error.unexpected"] = "Непредвиденная ошибка: {0}",
 
         ["err.download"] =
@@ -282,8 +340,8 @@ internal static partial class Strings
             "Unity не установлена. Установите в Unity Hub версию 2022.3.62f3 с модулем Android Build Support (SDK, NDK " +
             "и OpenJDK) и запустите сборку снова.",
         ["err.unity-license"] =
-            "Unity отказалась работать без лицензии. Войдите в Unity Hub, добавьте бесплатную лицензию Personal и " +
-            "запустите сборку снова.",
+            "Unity отказалась работать без лицензии. Запустите сборку снова и войдите в Unity, когда сборщик попросит: " +
+            "он добавит бесплатную лицензию Personal.",
         ["err.disk-full"] =
             "Диск заполнен. Освободите место (первой сборке нужно около 40 ГБ) и запустите сборку снова — она " +
             "продолжится с того же места.",
@@ -301,16 +359,8 @@ internal static partial class Strings
         ["err.unity-failed"] =
             "Unity не смогла собрать APK. Попробуйте ещё раз; если повторится — соберите отчёт и отправьте его нам.",
         ["err.unity-install-failed"] =
-            "Unity Hub не смог установить Unity сам. Установите её через окно Unity Hub — кнопка ниже.",
-        ["err.hub-feed"] = "Не удалось связаться с сервером загрузок Unity. Проверьте интернет и попробуйте снова.",
-        ["err.hub-hash"] = "Установщик Unity Hub скачался с ошибками. Попробуйте ещё раз.",
-        ["err.hub-signature"] =
-            "Скачанный установщик Unity Hub не подписан Unity, поэтому мы его не запустили. Попробуйте позже или " +
-            "установите Unity Hub с сайта unity.com сами.",
-        ["err.hub-uac"] =
-            "Для установки Unity Hub нужны права администратора, а запрос Windows отклонили. Запустите сборку снова " +
-            "и нажмите «Да», когда Windows спросит.",
-        ["err.hub-install"] = "Не удалось установить Unity Hub. Установите его с сайта unity.com и запустите сборку снова.",
+            "Установщик Unity не смог поставить Unity сам. Установите её через окно Unity Hub, кнопка ниже.",
+        ["err.unity-cli-missing"] = "В наборе сборщика нет установщика Unity. Скачайте сборщик заново.",
         ["err.quest-unauthorized"] =
             "Шлем ещё не разрешил отладку по USB. Наденьте его, подтвердите запрос (отметьте «Always allow from this " +
             "computer») и попробуйте снова.",

@@ -4,8 +4,15 @@ _Started 2026-10-24, from the builder of the REPO port ([repo-quest-vr](https://
 window, downloads, Unity through the Hub, the Windows specifics, updates, installing and uninstalling)._ A Windows
 program that builds the Quest version of Lethal Company from the player's own copy of the game: the player runs
 `LCQuestBuilder.exe`, it finds the game, downloads what it needs, builds the APK and installs it on the headset. The
-players' instructions are `builder/release/README.txt` (in the zip). Windows only; our builds on the Mac keep using the
-scripts (or `QuestBuilder.Cli build` for testing the pipeline).
+players' instructions are `builder/release/README.txt` (in the zip). Our builds on the Mac keep using the scripts (or
+`QuestBuilder.Cli build` for testing the pipeline).
+
+**Mac version (Apple Silicon, from 2026-11-18, not yet released):** `LCQuestBuilder.app`, ported from REPO's builder
+together with REPO's, where its docs/builder.md describes it: the game through SteamCMD (`Game/SteamCmd.cs`, into
+`<workspace>/game/Lethal Company`), Unity Hub from Unity's Mac feed, an ad-hoc signed bundle that re-signs itself on
+update, `builder/release/README-mac.txt`. The Steam bridge stays a Windows program, so a Mac player who joins Online
+games needs a Windows PC for it (README-mac says so). Checked here: the .app builds, opens and renders; a made-up
+SteamCMD account ends in "Steam refused the login". Not yet: a full build from the .app.
 
 ## What differs from REPO's
 
@@ -37,8 +44,8 @@ shim missed HdrpBridge's members (`fadeDistance`, `volumetricDimmer`...) and the
 
 ## Releasing
 
-`scripts/release.sh <version>` (from the REPO port): the kit, the tools zip and the window's exe for win-x64, signed
-`latest.json`. Release key: `~/.config/lcquest/release-signing-key.pem` (made on the first release; back it up), public
+`scripts/release.sh <version>` (from the REPO port): the kit, the tools zips and the window for win-x64 (exe) and
+osx-arm64 (.app, zipped with `ditto`), signed `latest.json`. Release key: `~/.config/lcquest/release-signing-key.pem` (made on the first release; back it up), public
 half `builder/release-public-key.txt`. Before anything goes public: `scripts/publish_check.py` on the tree, the history
 that is pushed, and the zips (it needs `work/game` or `--game`).
 
@@ -64,3 +71,7 @@ with `gh release upload mirror <file> -R Dobutsu/lc-quest-vr`.
 
 **v0.1.3, 2026-10-28:** scripts give dnfile the DLL's bytes, not its path: pefile maps a file it opens by path and keeps
 the mapping until a full gc, and Windows cannot delete a mapped file (package_swap.py, WinError 32 on a player's build).
+
+**v0.1.4, 2026-10-29:** no `defaultCursor` in the Quest project: the editor on Windows applies it at startup, the
+Android import of ItStealsCursor is no valid cursor, and the logged error failed the LCVR bundle build. Unity's logs are
+read shared (`FileOps.ReadSharedText`): the exiting editor still holds them.

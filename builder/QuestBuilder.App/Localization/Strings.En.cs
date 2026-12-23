@@ -109,8 +109,7 @@ internal static partial class Strings
         ["stage.unity.gradle"] = "Packing the APK",
         ["stage.pico.download"] = "Downloading Java and ovrport",
         ["stage.pico.patch"] = "Converting the APK for Pico",
-        ["stage.unity-setup.hub-download"] = "Downloading Unity Hub",
-        ["stage.unity-setup.hub-install"] = "Installing Unity Hub",
+        ["stage.unity-setup.cli-download"] = "Downloading Unity's installer",
         ["stage.unity-setup.editor"] = "Downloading Unity",
         ["stage.unity-setup.editor-install"] = "Installing Unity",
 
@@ -134,6 +133,63 @@ internal static partial class Strings
 
         ["log.title"] = "Log",
         ["log.debug"] = "Show everything (for troubleshooting)",
+        ["game.notFoundMac"] =
+            "Not found. Lethal Company has no Mac version on Steam: download the Windows version with SteamCMD, or choose a folder with Lethal Company.exe.",
+        ["game.steamcmd"] =
+            "Download with SteamCMD…",
+        ["steamcmd.title"] =
+            "Download Lethal Company with SteamCMD",
+        ["steamcmd.text"] =
+            "Lethal Company has no Mac version on Steam. SteamCMD, Valve's official command-line Steam client, downloads the Windows version for your account into the working folder. The builder needs only its files; it does not run it.",
+        ["steamcmd.privacy"] =
+            "Your password and Steam Guard code go to SteamCMD and from it only to Steam; the builder does not store them. SteamCMD remembers the login, so updating the game later asks for nothing.",
+        ["steamcmd.user"] =
+            "Steam account name",
+        ["steamcmd.size"] =
+            "About 1 GB is downloaded. The first start of SteamCMD also downloads its own update.",
+        ["steamcmd.start"] =
+            "Download",
+        ["steamcmd.password"] =
+            "Password",
+        ["steamcmd.passwordTitle"] =
+            "Steam password for {0}",
+        ["steamcmd.passwordText"] =
+            "SteamCMD has no saved login for this account yet. Enter the account's Steam password.",
+        ["steamcmd.guardTitle"] =
+            "Steam Guard",
+        ["steamcmd.guardEmail"] =
+            "Steam sent a code to the account's e-mail. Enter it here.",
+        ["steamcmd.guardApp"] =
+            "Enter the code from the Steam Mobile app (Steam Guard).",
+        ["steamcmd.guardWrong"] =
+            "That code did not work. Try the newest one.",
+        ["steamcmd.preparing"] =
+            "Preparing SteamCMD…",
+        ["steamcmd.login"] =
+            "Logging in to Steam…",
+        ["steamcmd.login-confirm"] =
+            "Approve the login in the Steam Mobile app on your phone…",
+        ["steamcmd.download"] =
+            "Downloading the game… {0}%",
+        ["steamcmd.verify"] =
+            "Checking the game's files… {0}%",
+        ["err.steamcmd-signature"] =
+            "SteamCMD is not signed by Valve, so it was not started. Delete the steamcmd folder in the working folder's tools and try again.",
+        ["err.rosetta-missing"] =
+            "SteamCMD is an Intel program and needs Rosetta. Open Terminal, run: softwareupdate --install-rosetta --agree-to-license, then try again.",
+        ["err.steam-password"] =
+            "Steam did not accept the account name or password.",
+        ["err.steam-rate-limit"] =
+            "Steam blocked logins for a while after several attempts. Wait about an hour and try again.",
+        ["err.steam-not-owned"] =
+            "This Steam account does not own Lethal Company",
+        ["err.steamcmd-failed"] =
+            "SteamCMD could not download the game. The details below show its last message.",
+        ["more.title"] = "More VR ports by Dobutsu",
+        ["more.text"] =
+            "R.E.P.O. VR is out, and PEAK VR is coming soon. Dobutsu VR Installer shows our ports, finds your games in Steam and keeps every builder up to date.",
+        ["more.button"] = "Get the installer",
+
         ["log.copy"] = "Copy all",
 
         ["update.title"] = "Updates",
@@ -145,12 +201,12 @@ internal static partial class Strings
             "To build the game, the builder downloads and installs these programs. All of them are free; each comes " +
             "with its own license.",
         ["consent.download"] = "Download: about {0}",
-        ["consent.unity-hub.title"] = "Unity Hub",
-        ["consent.unity-hub.about"] = "Unity's launcher and installer.",
+        ["consent.unity-cli.title"] = "Unity CLI {0}",
+        ["consent.unity-cli.about"] = "Unity's own command-line installer. It installs Unity and its Android tools.",
         ["consent.unity-editor.title"] = "Unity {0} with Android Build Support (SDK, NDK, OpenJDK)",
         ["consent.unity-editor.about"] = "The engine that builds the game for Quest. About 15 GB on disk.",
         ["consent.android.title"] = "Android SDK and NDK",
-        ["consent.android.about"] = "Google's tools for making Android apps. Unity Hub installs them.",
+        ["consent.android.about"] = "Google's tools for making Android apps. Unity's installer adds them.",
         ["consent.assetripper.title"] = "AssetRipper {0}",
         ["consent.assetripper.about"] = "Turns the game's files into a Unity project. GPL license.",
         ["consent.python.title"] = "Python {0} with packages",
@@ -163,8 +219,8 @@ internal static partial class Strings
         ["consent.long-paths.about"] =
             "A system setting the build needs. Windows will ask for administrator rights.",
         ["consent.signIn"] =
-            "One step is up to you: signing in to Unity Hub with a free Unity account. The builder shows you how when " +
-            "it gets there.",
+            "One step is up to you: signing in with a free Unity account in your browser. The builder shows you how " +
+            "when it gets there.",
         ["consent.agree"] = "I accept these licenses",
         ["consent.accept"] = "Accept",
 
@@ -181,7 +237,7 @@ internal static partial class Strings
         ["remove.defender.title"] = "The Windows Defender exclusion",
         ["remove.defender.about"] = "{0} is scanned again. Windows will ask for administrator rights.",
         ["remove.unity"] =
-            "Unity Hub and Unity {0} were installed by Unity's own installers. If you do not use Unity for anything " +
+            "Unity {0} was installed by Unity's own installer. If you do not use Unity for anything " +
             "else, remove them in Windows Settings → Apps → Installed apps.",
         ["remove.unity.open"] = "Open Installed apps",
         ["remove.exe"] = "The builder cannot delete itself: delete LCQuestBuilder.exe and its folder afterwards.",
@@ -222,13 +278,13 @@ internal static partial class Strings
         ["license.failed"] = "Unity refused to run without a license.",
         ["license.intro"] =
             "Unity is free, but it runs only after you sign in with a Unity account. It takes a couple of minutes:",
-        ["license.step1"] = "Open Unity Hub (the button below).",
+        ["license.step1"] = "Press \"Sign in to Unity\": Unity's sign-in page opens in your browser.",
         ["license.step2"] = "Sign in, or create a free Unity account.",
-        ["license.step3"] =
-            "If Hub asks for a license: Preferences → Licenses (Manage licenses) → Add → \"Get a free personal license\".",
-        ["license.step4"] = "Do not install the editor Hub suggests (Unity 6): you don't need it.",
-        ["license.step5"] = "Come back here and press \"Check again\".",
-        ["license.openHub"] = "Open Unity Hub",
+        ["license.step3"] = "Come back here and press \"Check again\". The builder adds the free Unity Personal license.",
+        ["license.terms"] =
+            "Unity Personal is free for individuals and small companies; adding it means you accept Unity's terms.",
+        ["license.termsLink"] = "Unity's terms",
+        ["license.signIn"] = "Sign in to Unity",
         ["license.checkAgain"] = "Check again",
 
         ["untested.title"] = "Untested game version",
@@ -254,7 +310,9 @@ internal static partial class Strings
         ["error.installInHub"] = "Install in Unity Hub",
         ["error.installInHubHint"] =
             "Unity Hub opens its install window for the right Unity version. Tick \"Android Build Support\" together " +
-            "with \"OpenJDK\" and \"Android SDK & NDK Tools\", install, then press \"Build APK\" again.",
+            "with \"OpenJDK\" and \"Android SDK & NDK Tools\", install, then press \"Build APK\" again. No Unity Hub " +
+            "yet? Download it from unity.com first.",
+        ["error.downloadHub"] = "Download Unity Hub",
         ["error.unexpected"] = "An unexpected error: {0}",
 
         ["err.download"] =
@@ -280,7 +338,8 @@ internal static partial class Strings
             "Unity is not installed. Install Unity 2022.3.62f3 with Android Build Support (SDK, NDK and OpenJDK) in " +
             "Unity Hub, then build again.",
         ["err.unity-license"] =
-            "Unity refused to work without a license. Sign in to Unity Hub, add a free Personal license and build again.",
+            "Unity refused to work without a license. Build again and sign in to Unity when the builder asks: it adds " +
+            "the free Personal license.",
         ["err.disk-full"] =
             "The disk is full. Free up space (the first build needs about 40 GB) and build again: it continues where it stopped.",
         ["err.disk-space"] =
@@ -297,16 +356,9 @@ internal static partial class Strings
         ["err.unity-failed"] =
             "Unity could not build the APK. Try again; if it happens again, create a report and send it to us.",
         ["err.unity-install-failed"] =
-            "Unity Hub could not install Unity by itself. Install it from Unity Hub's own window: use the button below.",
-        ["err.hub-feed"] = "Could not reach Unity's download server. Check your internet connection and try again.",
-        ["err.hub-hash"] = "The Unity Hub installer was damaged while downloading. Try again.",
-        ["err.hub-signature"] =
-            "The downloaded Unity Hub installer is not signed by Unity, so it was not run. Try again later, or install " +
-            "Unity Hub from unity.com yourself.",
-        ["err.hub-uac"] =
-            "Installing Unity Hub needs administrator rights, and the Windows prompt was declined. Build again and " +
-            "choose \"Yes\" when Windows asks.",
-        ["err.hub-install"] = "Unity Hub could not be installed. Install it from unity.com, then build again.",
+            "Unity's installer could not install Unity by itself. Install it from Unity Hub's own window: use the " +
+            "button below.",
+        ["err.unity-cli-missing"] = "This builder's kit has no Unity installer. Download the builder again.",
         ["err.quest-unauthorized"] =
             "The headset has not allowed USB debugging yet. Put it on, accept the prompt (tick \"Always allow from this " +
             "computer\") and try again.",
